@@ -529,8 +529,8 @@ function unlocked(i) { return kitUnlocked(prog.stars, i); }
 function layout() {
   if (!lv) return; bgCv = null; const top = Math.max(64 * U, hudBottom(10 * U)), land = W > H * 1.05, n = lv.n;
   const zoneH = land ? (H - top) * 0.42 : (H - top) * 0.4, cw = Math.min((W - 20 * U) / n - (land ? 8 : 4), zoneH * 0.9, 170 * U), ch = land ? cw * 1.05 : Math.min(cw * 1.7, zoneH * 0.8), x0 = (W - n * (cw + 8) + 8) / 2;
-  cages = Array.from({ length: n }, (_, i) => ({ x: (land ? x0 : (W - n * (cw + 4) + 4) / 2) + i * (cw + (land ? 8 : 4)), y: top + 14 * U, w: cw, h: ch }));
-  const cy = top + 14 * U + ch + 16 * U, cs = land ? Math.min(cw * 0.78, 86 * U) : Math.min((W - 20 * U) / n - 6, 76 * U);
+  cages = Array.from({ length: n }, (_, i) => ({ x: (land ? x0 : (W - n * (cw + 4) + 4) / 2) + i * (cw + (land ? 8 : 4)), y: top + Math.max(22, 14 * U), w: cw, h: ch }));
+  const cy = top + Math.max(22, 14 * U) + ch + 16 * U, cs = land ? Math.min(cw * 0.78, 86 * U) : Math.min((W - 20 * U) / n - 6, 76 * U);
   if (land) { note = { x: 14 * U, y: cy, w: W * 0.6, h: H - cy - 12 * U }; const bx = note.x + note.w + 20 * U, bw = W - bx - 14 * U, per = Math.max(1, Math.floor(bw / (cs + 10))); crates = who.map((_, i) => ({ x: bx + (i % per) * (cs + 10), y: cy + 30 * U + Math.floor(i / per) * (cs + 14), w: cs, h: cs })); }
   else { const per = n > 5 ? Math.ceil(n / 2) : n, rws = Math.ceil(n / per), cz = Math.min((W - 20) / per - 10, 72, (H - cy) * 0.14); crates = who.map((_, i) => { const r = Math.floor(i / per), k = i % per, inRow = Math.min(per, n - r * per); return { x: (W - inRow * (cz + 10) + 10) / 2 + k * (cz + 10), y: cy + r * (cz + 10), w: cz, h: cz }; }); const ny = cy + rws * (cz + 10) + 6; note = { x: 10, y: ny, w: W - 20, h: H - ny - 12 }; }
 }
@@ -541,37 +541,38 @@ function move(x, y) { if (drag) { drag.x = x; drag.y = y; } }
 function up(x, y) { if (!drag) return; const a = drag.a; drag = null; const ci = cages.findIndex(c => inR(x, y, { x: c.x - 4, y: c.y - 4, w: c.w + 8, h: c.h + 8 })); if (ci >= 0) { if (cage[ci] !== a) placeAnimal(a, ci); } else if (cage.includes(a)) { placeAnimal(a, null); sfx.pick(); } }
 
 /* ---------------- vẽ ---------------- */
+const INK = '#2b2416', CREAM = '#fff6df';
 function buildBg() {
   bgCv = mkCanvas(W * DPR, H * DPR); const g = bgCv.getContext('2d'); g.scale(DPR, DPR);
-  const sky = g.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, '#bfe3f2'); sky.addColorStop(1, '#e8f1d8'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  const R = mulberry(9); for (let i = 0; i < 22; i++) { const x = R() * W, y = H * 0.12 + R() * H * 0.12, r = 30 + R() * 50; g.fillStyle = `rgba(${60 + R() * 30},${110 + R() * 40},${50 + R() * 20},0.75)`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
-  const gr = g.createLinearGradient(0, H * 0.2, 0, H); gr.addColorStop(0, '#7aa05a'); gr.addColorStop(1, '#5a7f3e'); g.fillStyle = gr; g.fillRect(0, H * 0.22, W, H); g.fillStyle = '#d8c597'; g.beginPath(); g.moveTo(0, H * 0.62); g.bezierCurveTo(W * 0.3, H * 0.55, W * 0.6, H * 0.7, W, H * 0.6); g.lineTo(W, H * 0.68); g.bezierCurveTo(W * 0.6, H * 0.78, W * 0.3, H * 0.62, 0, H * 0.7); g.fill();
+  const sky = g.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, '#8fd3f4'); sky.addColorStop(1, '#d6f0fb'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  const R = mulberry(9); for (let i = 0; i < 22; i++) { const x = R() * W, y = H * 0.12 + R() * H * 0.12, r = 30 + R() * 50; g.fillStyle = ['#66bb6a', '#7cc576', '#5aa95e'][i % 3]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke(); }
+  const gr = g.createLinearGradient(0, H * 0.2, 0, H); gr.addColorStop(0, '#9ccc65'); gr.addColorStop(1, '#7cb342'); g.fillStyle = gr; g.fillRect(0, H * 0.22, W, H); g.fillStyle = INK; g.fillRect(0, H * 0.22 - 1.5, W, 3); g.fillStyle = '#f3dfa8'; g.beginPath(); g.moveTo(0, H * 0.62); g.bezierCurveTo(W * 0.3, H * 0.55, W * 0.6, H * 0.7, W, H * 0.6); g.lineTo(W, H * 0.68); g.bezierCurveTo(W * 0.6, H * 0.78, W * 0.3, H * 0.62, 0, H * 0.7); g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke();
   // chuồng: tường gạch + sàn cát/cỏ
-  cages.forEach((cg, i) => { const { x, y, w, h } = cg; g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x + 4, y + 6, w, h); const wall = g.createLinearGradient(0, y, 0, y + h); wall.addColorStop(0, '#c9b48a'); wall.addColorStop(1, '#a8916a'); g.fillStyle = wall; g.fillRect(x, y, w, h);
-    g.strokeStyle = 'rgba(90,70,40,0.25)'; for (let r = 0; r < 6; r++) for (let k = 0; k < 4; k++) g.strokeRect(x + ((k + (r % 2) * 0.5) * w / 4) % w, y + r * h * 0.12, w / 4, h * 0.12);
-    g.fillStyle = ['#d9c08a', '#8fb36a', '#c8a878'][i % 3]; g.fillRect(x, y + h * 0.72, w, h * 0.28); g.fillStyle = '#5d4037'; g.fillRect(x - 3, y - 6, w + 6, 8); });
+  cages.forEach((cg, i) => { const { x, y, w, h } = cg; g.fillStyle = INK; g.fillRect(x, y + 7, w, h); const wall = g.createLinearGradient(0, y, 0, y + h); wall.addColorStop(0, '#ffe3a3'); wall.addColorStop(1, '#f5c97a'); g.fillStyle = wall; g.fillRect(x, y, w, h);
+    g.strokeStyle = 'rgba(150,100,40,0.25)'; g.lineWidth = 1; for (let r = 0; r < 6; r++) for (let k = 0; k < 4; k++) g.strokeRect(x + ((k + (r % 2) * 0.5) * w / 4) % w, y + r * h * 0.12, w / 4, h * 0.12);
+    g.fillStyle = ['#f0d28e', '#9ccc65', '#e0b77a'][i % 3]; g.fillRect(x, y + h * 0.72, w, h * 0.28); g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(x, y, w, h); g.fillStyle = '#b5473a'; g.fillRect(x - 4, y - 7, w + 8, 9); g.strokeRect(x - 4, y - 7, w + 8, 9); });
 }
 function drawAnimal(c, a, x, y, s, t) { const b = bounce[a] || 0, bob = Math.sin(t * 2 + a) * s * 0.02 - b * s * 0.18 * Math.sin(b * Math.PI); c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.ellipse(x, y + s * 0.42, s * 0.36, s * 0.08, 0, 0, TAU); c.fill(); c.fillStyle = '#000'; c.font = `${s * 0.78}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ANIMALS[who[a]][0], x, y + bob); }
 function drawCages(c, t) {
-  cages.forEach((cg, ci) => { const { x, y, w, h } = cg; const a = cage[ci]; if (a != null && !(drag && drag.a === a)) drawAnimal(c, a, x + w / 2, y + h * 0.5, Math.min(w, h), t);
+  cages.forEach((cg, ci) => { const { x, y, w, h } = cg; const a = cage[ci]; if (a != null && !(drag && drag.a === a)) drawAnimal(c, a, x + w / 2, y + h * 0.52, Math.min(w * 1.2, h * 0.95), t);
     // song sắt
-    c.strokeStyle = '#37474f'; c.lineWidth = Math.max(2, w * 0.03); for (let k = 1; k < 7; k++) { const bx = x + w * k / 7; c.beginPath(); c.moveTo(bx, y); c.lineTo(bx, y + h); c.stroke(); } c.strokeStyle = 'rgba(255,255,255,0.25)'; c.lineWidth = 1; for (let k = 1; k < 7; k++) { const bx = x + w * k / 7 - 1; c.beginPath(); c.moveTo(bx, y); c.lineTo(bx, y + h); c.stroke(); }
-    c.fillStyle = '#455a64'; c.fillRect(x, y + h * 0.04, w, h * 0.04); c.fillRect(x, y + h - h * 0.06, w, h * 0.06);
+    c.strokeStyle = INK; c.lineWidth = Math.max(2.5, w * 0.035); for (let k = 1; k < 7; k++) { const bx = x + w * k / 7; c.beginPath(); c.moveTo(bx, y); c.lineTo(bx, y + h); c.stroke(); } c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1; for (let k = 1; k < 7; k++) { const bx = x + w * k / 7 - 1.5; c.beginPath(); c.moveTo(bx, y); c.lineTo(bx, y + h); c.stroke(); }
+    c.fillStyle = INK; c.fillRect(x, y + h * 0.04, w, h * 0.04); c.fillRect(x, y + h - h * 0.06, w, h * 0.06);
     // biển số
-    const sw = w * 0.34, sh = h * 0.16; c.fillStyle = '#2e5e3a'; roundRect(c, x + w / 2 - sw / 2, y - sh * 0.7, sw, sh, 4); c.fill(); c.strokeStyle = '#f4e6c0'; c.lineWidth = 2; c.stroke(); c.fillStyle = '#f4e6c0'; c.font = `800 ${sh * 0.7}px Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ci + 1, x + w / 2, y - sh * 0.7 + sh / 2 + 1);
-    if (drag && inR(drag.x, drag.y, cg)) { c.strokeStyle = '#ffd54f'; c.lineWidth = 4; c.strokeRect(x - 2, y - 2, w + 4, h + 4); } });
+    const br = Math.max(13, Math.min(w, h) * 0.13), bxc = x + w / 2, byc = y - 3; c.fillStyle = INK; c.beginPath(); c.arc(bxc, byc + 3, br, 0, TAU); c.fill(); c.fillStyle = '#ffd54f'; c.beginPath(); c.arc(bxc, byc, br, 0, TAU); c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke(); c.fillStyle = INK; c.font = `800 ${br * 1.25}px "Baloo 2", "Segoe UI", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ci + 1, bxc, byc + 1);
+    if (drag && inR(drag.x, drag.y, cg)) { c.strokeStyle = '#fff176'; c.lineWidth = 5; c.strokeRect(x - 3, y - 3, w + 6, h + 6); } });
 }
-function drawCrates(c, t) { crates.forEach((r, a) => { const { x, y, w, h } = r; c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(x + 3, y + 4, w, h); c.fillStyle = '#b08850'; c.fillRect(x, y, w, h); c.strokeStyle = '#7a5a30'; c.lineWidth = 3; c.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3); c.beginPath(); c.moveTo(x, y + h * 0.5); c.lineTo(x + w, y + h * 0.5); c.stroke(); c.fillStyle = 'rgba(0,0,0,0.12)'; for (let k = 1; k < 4; k++) c.fillRect(x, y + h * k / 4, w, 1);
+function drawCrates(c, t) { crates.forEach((r, a) => { const { x, y, w, h } = r; c.fillStyle = INK; roundRect(c, x, y + 5, w, h, 8); c.fill(); c.fillStyle = '#e0a868'; roundRect(c, x, y, w, h, 8); c.fill(); c.fillStyle = 'rgba(120,70,20,0.18)'; for (let k = 1; k < 4; k++) c.fillRect(x + 3, y + h * k / 4, w - 6, 2); c.lineWidth = 3; c.strokeStyle = INK; roundRect(c, x, y, w, h, 8); c.stroke();
   if (!cage.includes(a) && !(drag && drag.a === a)) drawAnimal(c, a, x + w / 2, y + h * 0.45, w * 1.05, t); }); }
 function drawNote(c, t) {
-  const N = note; c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(N.x + 5, N.y + 6, N.w, N.h); const pg = c.createLinearGradient(N.x, 0, N.x + N.w, 0); pg.addColorStop(0, '#efe3c2'); pg.addColorStop(1, '#f7eed6'); c.fillStyle = pg; c.fillRect(N.x, N.y, N.w, N.h);
-  c.fillStyle = '#8a6a3a'; c.fillRect(N.x, N.y, 14 * U, N.h); c.fillStyle = '#d9cba6'; for (let y = N.y + 14; y < N.y + N.h; y += 22 * U) { c.beginPath(); c.arc(N.x + 7 * U, y, 3.5 * U, 0, TAU); c.fill(); }
+  const N = note; c.fillStyle = INK; roundRect(c, N.x, N.y + 7, N.w, N.h, 12); c.fill(); c.fillStyle = CREAM; roundRect(c, N.x, N.y, N.w, N.h, 12); c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+  c.save(); roundRect(c, N.x, N.y, N.w, N.h, 12); c.clip(); c.fillStyle = '#e57373'; c.fillRect(N.x, N.y, Math.max(10, 14 * U), N.h); c.restore(); c.fillStyle = CREAM; for (let y = N.y + 14; y < N.y + N.h; y += 22 * U) { c.beginPath(); c.arc(N.x + 7 * U, y, 3.5 * U, 0, TAU); c.fill(); }
   c.strokeStyle = 'rgba(70,110,170,0.22)'; c.lineWidth = 1; for (let y = N.y + 44 * U; y < N.y + N.h; y += 26 * U) { c.beginPath(); c.moveTo(N.x + 22 * U, y); c.lineTo(N.x + N.w - 8, y); c.stroke(); } c.strokeStyle = 'rgba(200,60,60,0.35)'; c.beginPath(); c.moveTo(N.x + 40 * U, N.y); c.lineTo(N.x + 40 * U, N.y + N.h); c.stroke();
-  c.fillStyle = '#3a2b18'; c.font = `700 ${Math.max(14, 18 * U)}px "Segoe Print", "Comic Sans MS", cursive`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('🕵️ Sổ tay thám tử', N.x + 48 * U, N.y + 30 * U);
-  const tx = N.x + 48 * U, maxW = N.w - 56 * U; let fs = clamp(17 * U, 13, 20); const font = f => `600 ${f}px "Segoe Print", "Comic Sans MS", cursive`;
+  c.fillStyle = INK; c.font = `800 ${Math.max(15, 19 * U)}px "Baloo 2", "Segoe UI", sans-serif`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('🕵️ Sổ tay thám tử', N.x + Math.max(30, 48 * U), N.y + Math.max(28, 30 * U));
+  const tx = N.x + 48 * U, maxW = N.w - 56 * U; let fs = W > H * 1.05 ? clamp(17 * U, 13, 20) : 18; const font = f => `600 ${f}px "Segoe Print", "Comic Sans MS", cursive`;
   const wrap = f => { c.font = font(f); return clues.map(cl => { const out = []; let line = ''; for (const w of cl.txt.split(' ')) { const tt = line ? line + ' ' + w : w; if (c.measureText(tt).width > maxW && line) { out.push(line); line = w; } else line = tt; } out.push(line); return out; }); };
-  let L = wrap(fs), tot = () => L.reduce((s2, l) => s2 + l.length, 0) * fs * 1.45 + clues.length * fs * 0.5; while (tot() > N.h - 54 * U && fs > 10) { fs -= 1; L = wrap(fs); }
-  let y = N.y + 46 * U + fs; clues.forEach((cl, i) => { const col = cl.st === true ? '#2e7d32' : cl.st === false ? '#c62828' : '#3a2b18', hh = L[i].length * fs * 1.45;
+  let L = wrap(fs), tot = () => L.reduce((s2, l) => s2 + l.length, 0) * fs * 1.45 + clues.length * fs * 0.5; while (tot() > N.h - Math.max(54 * U, 52) && fs > 10) { fs -= 1; L = wrap(fs); }
+  let y = N.y + Math.max(46 * U, 44) + fs; clues.forEach((cl, i) => { const col = cl.st === true ? '#2e7d32' : cl.st === false ? '#c62828' : '#3a2b18', hh = L[i].length * fs * 1.45;
     if (cl.flash > 0) { c.fillStyle = `rgba(255,235,59,${cl.flash * 0.4})`; c.fillRect(tx - 4, y - fs * 1.1, maxW + 8, hh); }
     c.font = `${fs}px "Segoe UI Emoji", sans-serif`; c.fillStyle = col; c.fillText(cl.st === true ? '✔️' : cl.st === false ? '❌' : '•', N.x + 18 * U, y);
     c.font = font(fs); L[i].forEach((ln, k) => { const yy = y + k * fs * 1.45; c.fillStyle = col; c.fillText(ln, tx, yy); if (cl.st === true) { c.strokeStyle = 'rgba(46,125,50,0.45)'; c.lineWidth = 2; c.beginPath(); c.moveTo(tx, yy - fs * 0.3); c.lineTo(tx + c.measureText(ln).width, yy - fs * 0.3); c.stroke(); } });
