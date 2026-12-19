@@ -528,8 +528,8 @@ function unlocked(i) { return kitUnlocked(prog.stars, i); }
 /* ---------------- bố cục ---------------- */
 function layout() {
   if (!lv) return; bgCv = null; const top = Math.max(64 * U, hudBottom(10 * U)), land = W > H * 1.05, n = lv.n;
-  const zoneH = land ? (H - top) * 0.42 : (H - top) * 0.4, cw = Math.min((W - 20 * U) / n - (land ? 8 : 4), zoneH * 0.9, 170 * U), ch = land ? cw * 1.05 : Math.min(cw * 1.7, zoneH * 0.8), x0 = (W - n * (cw + 8) + 8) / 2;
-  cages = Array.from({ length: n }, (_, i) => ({ x: (land ? x0 : (W - n * (cw + 4) + 4) / 2) + i * (cw + (land ? 8 : 4)), y: top + Math.max(22, 14 * U), w: cw, h: ch }));
+  const zoneH = land ? (H - top) * 0.42 : (H - top) * 0.4, cw = Math.min(land ? (W - 20 * U) / n - 8 : (W - 8) / n - 3, zoneH * 0.9, 170 * U), ch = land ? cw * 1.05 : Math.min(cw * 1.7, zoneH * 0.8), x0 = (W - n * (cw + 8) + 8) / 2;
+  cages = Array.from({ length: n }, (_, i) => ({ x: (land ? x0 : (W - n * (cw + 3) + 3) / 2) + i * (cw + (land ? 8 : 3)), y: top + Math.max(22, 14 * U), w: cw, h: ch }));
   const cy = top + Math.max(22, 14 * U) + ch + 16 * U, cs = land ? Math.min(cw * 0.78, 86 * U) : Math.min((W - 20 * U) / n - 6, 76 * U);
   if (land) { note = { x: 14 * U, y: cy, w: W * 0.6, h: H - cy - 12 * U }; const bx = note.x + note.w + 20 * U, bw = W - bx - 14 * U, per = Math.max(1, Math.floor(bw / (cs + 10))); crates = who.map((_, i) => ({ x: bx + (i % per) * (cs + 10), y: cy + 30 * U + Math.floor(i / per) * (cs + 14), w: cs, h: cs })); }
   else { const per = n > 5 ? Math.ceil(n / 2) : n, rws = Math.ceil(n / per), cz = Math.min((W - 20) / per - 10, 72, (H - cy) * 0.14); crates = who.map((_, i) => { const r = Math.floor(i / per), k = i % per, inRow = Math.min(per, n - r * per); return { x: (W - inRow * (cz + 10) + 10) / 2 + k * (cz + 10), y: cy + r * (cz + 10), w: cz, h: cz }; }); const ny = cy + rws * (cz + 10) + 6; note = { x: 10, y: ny, w: W - 20, h: H - ny - 12 }; }
@@ -554,10 +554,11 @@ function buildBg() {
 }
 function drawAnimal(c, a, x, y, s, t) { const b = bounce[a] || 0, bob = Math.sin(t * 2 + a) * s * 0.02 - b * s * 0.18 * Math.sin(b * Math.PI); c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.ellipse(x, y + s * 0.42, s * 0.36, s * 0.08, 0, 0, TAU); c.fill(); c.fillStyle = '#000'; c.font = `${s * 0.78}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ANIMALS[who[a]][0], x, y + bob); }
 function drawCages(c, t) {
-  cages.forEach((cg, ci) => { const { x, y, w, h } = cg; const a = cage[ci]; if (a != null && !(drag && drag.a === a)) drawAnimal(c, a, x + w / 2, y + h * 0.52, Math.min(w * 1.2, h * 0.95), t);
+  cages.forEach((cg, ci) => { const { x, y, w, h } = cg; const a = cage[ci], slim = w < 90, nb = slim ? 4 : 7, showA = a != null && !(drag && drag.a === a); if (showA && !slim) drawAnimal(c, a, x + w / 2, y + h * 0.52, Math.min(w * 1.2, h * 0.95), t);
     // song sắt
-    c.strokeStyle = INK; c.lineWidth = Math.max(2.5, w * 0.035); for (let k = 1; k < 7; k++) { const bx = x + w * k / 7; c.beginPath(); c.moveTo(bx, y); c.lineTo(bx, y + h); c.stroke(); } c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1; for (let k = 1; k < 7; k++) { const bx = x + w * k / 7 - 1.5; c.beginPath(); c.moveTo(bx, y); c.lineTo(bx, y + h); c.stroke(); }
+    c.strokeStyle = INK; c.lineWidth = Math.max(2.5, w * 0.035); for (let k = 1; k < nb; k++) { const bx = x + w * k / nb; c.beginPath(); c.moveTo(bx, y); c.lineTo(bx, y + h); c.stroke(); } c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1; for (let k = 1; k < nb; k++) { const bx = x + w * k / nb - 1.5; c.beginPath(); c.moveTo(bx, y); c.lineTo(bx, y + h); c.stroke(); }
     c.fillStyle = INK; c.fillRect(x, y + h * 0.04, w, h * 0.04); c.fillRect(x, y + h - h * 0.06, w, h * 0.06);
+    if (showA && slim) drawAnimal(c, a, x + w / 2, y + h * 0.55, Math.min(w * 1.25, h * 0.9), t); // chuồng hẹp: vẽ con vật trước song sắt cho rõ
     // biển số
     const br = Math.max(13, Math.min(w, h) * 0.13), bxc = x + w / 2, byc = y - 3; c.fillStyle = INK; c.beginPath(); c.arc(bxc, byc + 3, br, 0, TAU); c.fill(); c.fillStyle = '#ffd54f'; c.beginPath(); c.arc(bxc, byc, br, 0, TAU); c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke(); c.fillStyle = INK; c.font = `800 ${br * 1.25}px "Baloo 2", "Segoe UI", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ci + 1, bxc, byc + 1);
     if (drag && inR(drag.x, drag.y, cg)) { c.strokeStyle = '#fff176'; c.lineWidth = 5; c.strokeRect(x - 3, y - 3, w + 6, h + 6); } });
