@@ -70,7 +70,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud" class="hidden"><div id="hudL"></div><div id="hudR"><button class="hbtn" id="btnHint" title="Gợi ý">💡</button><button class="hbtn" id="btnHint" title="Gợi ý">🔍 Gợi ý</button><button class="hbtn" id="btnMenu" title="Menu">☰</button><button class="hbtn" id="btnMusic" title="Bật/tắt nhạc nền">🎵</button><button class="hbtn" id="btnMute" title="Âm thanh">🔊</button><button class="hbtn" id="btnFull" title="Toàn màn hình">⛶</button></div></div>
+<div id="hud" class="hidden"><div id="hudL"></div><div id="hudR"><button class="hbtn" id="btnHint" title="Gợi ý">💡</button><button class="hbtn" id="btnMenu" title="Menu">☰</button><button class="hbtn" id="btnMusic" title="Bật/tắt nhạc nền">🎵</button><button class="hbtn" id="btnMute" title="Âm thanh">🔊</button><button class="hbtn" id="btnFull" title="Toàn màn hình">⛶</button></div></div>
 <div id="cam" class="hidden"><video id="video" playsinline muted></video><canvas id="camOverlay" width="160" height="120"></canvas><div id="camChip">…</div></div>
 <div id="toast"></div>
 <div id="screen"><div id="card"></div></div>
@@ -298,7 +298,7 @@ function kitCap(s) { const r = kitHinted ? Math.min(s, 2) : s; if (kitHinted && 
 function kitUnlocked(st, i) { return i === 0 || st[i - 1] > 0 || st[i] > 0 || (i <= 4 && st[0] >= 3); }
 function kitGood() { missN = 0; idleT = 0; $('btnHint').classList.remove('pulse'); }
 function showHint(auto) { if (app !== 'play') return; if (!auto) kitHinted = true; kitSfx.click(); $('btnHint').classList.remove('pulse'); idleT = 0;
-  let h = GAME.hint ? GAME.hint() : GAME.tutorial ? GAME.tutorial() : null; if (typeof h === 'string') return toast('💡 ' + h, 5000);
+  let h = GAME.hint ? GAME.hint() : GAME.tutorial ? GAME.tutorial() : null; if (h === false) return; if (typeof h === 'string') return toast('💡 ' + h, 5000);
   if (h && h.length && window.FX) { FX.hand(h, { loops: 2, icon: ctlMode === 'camera' ? '☝️' : '👆' }); if (auto) toast('💡 Gợi ý nhỏ cho bé nè!', 2200); }
   else toast('💡 Bé thử quan sát kỹ lại từng chi tiết nhé!', 3000); }
 let opts = { music: true }, prof = { name: '' }, board = { list: [] };
@@ -592,6 +592,7 @@ const sfx = {
   applause() { if (!ok()) return; const t = AC.currentTime; for (let i = 0; i < 60; i++) nz(t + Math.random() * 1.6, 0.03, rand(0.04, 0.1), { type: 'bandpass', f0: rand(1000, 2500), q: 1 }); }
 };
 const GAME = {
+  hint() { hint(); return false; },
   id: 'tttvt', tutorial: () => [{ from: () => { const r = crates[0]; return r ? [r.x + r.w / 2, r.y + r.h / 2] : null; }, to: () => { const g = cages[0]; return g ? [g.x + g.w / 2, g.y + g.h / 2] : null; }, kind: 'drag', text: '🐾 Kéo con vật từ thùng gỗ vào chuồng. Đọc manh mối trong sổ tay để biết chuồng nào!' }], title: '🕵️ THÁM TỬ VƯỜN THÚ', hands: 1, tempo: 88, amb: 'zoo', player: 'Thám tử nhí', boardTitle: 'Tổng điểm các vụ án', fmt: s => s + ' điểm',
   camHint: '☝️ Ngón trỏ chỉ vào con vật · 🤏 chụm giữ để kéo, mở tay để thả vào chuồng',
   menu() { let cur = 0; while (cur < LEVELS.length - 1 && prog.stars[cur]) cur++; GAME.sel = cur;
@@ -611,7 +612,7 @@ const GAME = {
   music(s, t) { const k = s % 16; if (k === 0 || k === 6 || k === 8) pluck(mf([45, 43, 41, 40][Math.floor(s / 16) % 4]), t, 0.5, 0.12, musicBus, false); if (k % 4 === 2) nz(t, 0.04, 0.02, { type: 'highpass', f0: 6000, dest: musicBus });
     const MEL = [69, -1, 72, -1, 71, 69, -1, 64, -1, 67, -1, 69, -1, -1, 64, -1]; if (Math.floor(s / 32) % 2 && MEL[k] > 0) pluck(mf(MEL[k]), t, 0.4, 0.05, musicBus, true); }
 };
-document.addEventListener('click', e => { if (e.target.id === 'btnHint') { kitSfx.click(); hint(); } });
+
 window.__tt = { load: loadLevel, solve() { for (let a = 0; a < lv.n; a++) cage[sol[a]] = a; evalAll(); checkWin(); }, get s() { return { n: lv.n, clues: clues.map(c => c.txt), won, st: clues.map(c => c.st) }; } };
 
 boot();
