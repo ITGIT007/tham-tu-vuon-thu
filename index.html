@@ -2,17 +2,17 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="60c1697760c8">
+<meta name="build" content="d8f908d7e078">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#6b8f4e">
+<meta name="theme-color" content="#9ccc65">
 <title>Thám Tử Vườn Thú – Suy Luận Logic</title>
 <meta name="description" content="Game trí tuệ: đọc manh mối trong sổ tay thám tử để đưa từng con vật về đúng chuồng. Rèn suy luận logic. Chơi bằng bàn tay qua camera (MediaPipe) hoặc chuột/chạm.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap&subset=vietnamese" rel="stylesheet">
 <style>
-  :root { --a:#f4c542; --c1:#5a4428; --c2:#3a2b18; --bd:#21180c; --pill:rgba(45,34,18,.8); }
+  :root { --a:#f4c542; --c1:#558b2f; --c2:#33691e; --bd:#16300a; --pill:rgba(51,105,30,.88); }
   * { box-sizing:border-box; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#6b8f4e; color:#fff; font-family:"Baloo 2","Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#9ccc65; color:#fff; font-family:"Baloo 2","Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
   #game { position:fixed; inset:0; display:block; touch-action:none; }
   .hidden { display:none !important; }
   #hud { position:fixed; left:0; right:0; top:0; padding:max(8px, env(safe-area-inset-top)) 10px 8px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; pointer-events:none; z-index:2; }
@@ -725,7 +725,7 @@ const GAME = {
   start() { loadLevel(GAME.sel || 0); }, resize() { layout(); }, down, move, up,
   update(dt, t) { for (const k in bounce) bounce[k] = Math.max(0, bounce[k] - dt * 2.5); for (const cl of clues) cl.flash = Math.max(0, cl.flash - dt * 1.5); for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; } parts = parts.filter(p => p.life > 0);
     if (ctlMode === 'camera') move(ptr.x, ptr.y); if (ok() && Math.random() < dt * 0.15) { const tt = AC.currentTime; for (let i = 0; i < 3; i++) osc('sine', rand(2600, 3600), tt + i * 0.08, 0.06, 0.015, { slide: rand(3000, 4200) }); } },
-  draw(c, t) { if (!lv) { c.fillStyle = '#6b8f4e'; c.fillRect(0, 0, W, H); return; } if (!bgCv) buildBg(); c.drawImage(bgCv, 0, 0, W, H); drawCages(c, t); drawCrates(c, t); drawNote(c, t);
+  draw(c, t) { if (!lv) { c.fillStyle = '#9ccc65'; c.fillRect(0, 0, W, H); return; } if (!bgCv) buildBg(); c.drawImage(bgCv, 0, 0, W, H); drawCages(c, t); drawCrates(c, t); drawNote(c, t);
     for (const p of parts) { c.globalAlpha = clamp(p.life * 2, 0, 1); c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU); c.fill(); } c.globalAlpha = 1;
     if (drag) drawAnimal(c, drag.a, drag.x, drag.y - 10, cages[0].w * 1.05, t);
     if (ctlMode === 'camera' && !drag) { c.font = `${30 * U}px "Segoe UI Emoji", sans-serif`; c.textAlign = 'center'; c.fillText('🔍', ptr.x + 12, ptr.y + 12); } },
